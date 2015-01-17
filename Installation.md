@@ -207,4 +207,4 @@ Datenbank geschrieben und eine Warnung ausgegeben.
 
 ## Und weiter?
 
-Das war's erst mal mit der Konfiguration. Weiter geht es mit der Anleitungsseite zu [[Benutzung]]. von Github installieren
+Das war's erst mal mit der Konfiguration. Weiter geht es mit der Anleitungsseite zu [[Benutzung]].
