@@ -1,57 +1,39 @@
 **Hier erfährst Du, wie Du ris-scraper installieren und konfigurieren kannst.**
 
-## ris-scraper
-
-**Übrigens:** Es gibt eine spezielle Version der [Installationsanleitung für Debian auf Amazon EC2](Installation-auf-Debian-squeeze-auf-Amazon-EC2). 
-Wenn das genau Dein Ding ist, verwende die spezielle Anleitung und kommt ggf. für Hilfe bei 
-der Konfiguration hierher zurück.
-
 ## Systemvoraussetzungen schaffen
 
 Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden sind. Falls Du eine Debian-basierte Linux-Distribution verwendest, könntest Du das mit `apt-get` so machen: 
 
     >>> sudo apt-get update
-    >>> sudo apt-get install libxml2-dev libxslt1-dev build-essential
+    >>> sudo apt-get install libxml2-dev libxslt1-dev build-essential python-virtualenv
 
-## Scrape-A-RIS von Github installieren
+## ris-scraper von Github installieren
 
-Wir installieren uns die neuste Version von Scrape-A-RIS in einem Verzeichnis unserer Wahl mit diesem Befehl:
+Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesem Befehl:
 
-    >>> git clone git://github.com/marians/scrape-a-ris.git
-
-Danach wechseln wir ins Verzeichnis `scrape-a-ris`.
+    >>> mkdir /srv/www
+    >>> mkdir /srv/www/ris-scraper
+    >>> cd /srv/www/ris-scraper
+    >>> git clone git://github.com/okfde/ris-scraper.git .
 
 ## Python-Umgebung
 
-Jetzt erzeugen wir eine eigene Python-Umgebung mit [virtualenv](https://pypi.python.org/pypi/virtualenv). 
-Wer virtualenv noch nicht hat, kann es mit diesem Befehl installieren:
+Jetzt erzeugen wir eine eigene Python-Umgebung mit [virtualenv](https://pypi.python.org/pypi/virtualenv):
 
-    >>> sudo pip install virtualenv
-
-Wenn virtualenv isntalliert ist, wechselt man in das Hauptverzeichnis von
-Scrape-A-RIS (wo README.md liegt) und führt den folgenden Befehl aus, um eine
-neue Umgebung einzurichten:
-
-    >>> virtualenv --no-site-packages venv
+    >>> virtualenv venv
 
 Nun aktiviert man die gerade erzeuge Umgebung mit diesem Befehl:
 
     >>> source venv/bin/activate
 
-Die benötigten Python-Module installieren wir nun so in die 
+Zunächst updaten wir pip und setuptools:
+
+    >>> pip install --upgrade pip setuptools
+
+Die für den Scraper benötigten Python-Module installieren wir nun so in die 
 aktive Umgebung:
 
     >>> pip install -r requirements.txt
-
-Falls Du nicht Python 2.7 nutzt, sondern Version 2.6, musst Du zusätzlich noch zwei Module
-manuell hinzu installieren, die bei Python 2.7 zur Standardausstattung gehören. Deine Python-Version
-kannst Du übrigens durch diesen Aufruf herausfinden:
-
-    >>> python --version
-
-Ist die Version also kleiner als 2.7, dann installiere noch argparse und importlib nach:
-
-    >>> pip install argparse importlib
 
 Damit ist die Python-Umgebung fertig.
 
@@ -64,22 +46,12 @@ Die Firma 10gen, das sind die Entwickler von MongoDB, stellen Pakete und Anleitu
 und für Ubuntu zur  Verfügung. Wer eine dieser beiden Distributionen nutzen möchte, sollte nach 
 den entsprechenden Anleitungen verfahren:
 
-* [MongoDB auf Debian installieren](http://docs.mongodb.org/manual/tutorial/install-mongodb-on-debian/)
 * [MongoDB auf Ubuntu installieren](http://docs.mongodb.org/manual/tutorial/install-mongodb-on-ubuntu/)
-
-Für Testzwecke auf einer lokalen Umgebung, beispielweise unter MacOS, empfehlen wir das einfache Herunterladen einer Binary-Version von MongoDB von [www.mongodb.org/downloads](http://www.mongodb.org/downloads). Das Starten erfolgt einfach über die Kommandozeile, dabei kann auch
-der Pfad zum Verzeichnis, wo MongoDB seine Daten ablegen soll, angegeben werden:
-
-    >>> bin/mongodb --dbpath /pfad/zu/meiner/datenbank
-
-Der Pfad `/pfad/zu/meiner/datenbank` steht für ein beliebiges Verzeichnis, in dem MongoDB die eigenen Datenbanken ablegen soll.
-
-Beenden kann man den Server, wenn er auf diesem Weg gestartet wurde, übrigens mit Eingabe von `Ctrl+C` in der selben Konsole.
 
 **Sicherheitshinweis:** MongoDB ist standardmäßig offen wie ein Scheunentor. Jeder kann
 über das Netzwerk Daten lesen und löschen. Um das zu verhindern, sollten die Firewall-Einstellungen mindestens so angepasst werden, dass die entsprechenden Ports nur von localhost aus erreichbar sind.
 
-## Konfiguration
+## Basis-Konfiguration
 
 Als nächstes erstellen wir eine Konfigurationsdatei.
 
@@ -90,44 +62,11 @@ wenn nichts anderes definiert wird.
 
     >>> cp config_example.py config.py
 
-(Es ist möglich, verschiedene Konfigurationsdateien vorzuhalten, z.B. für
-verschiedene Ratsinformationssysteme oder für Test- bzw. Produktionszwecke.
-Die Dateien müssen lediglich alle im Hauptverzeichnis der Anwendung liegen.
-Beim Aufruf von Scrape-a-RIS kann dann mit dem Parameter -c eine bestimmte
-Datei ausgewählt werden.)
-
 Die Konfigurationsdatei muss nun angepasst werden. Beachte dabei, dass es sich
 um Python-Code handelt. Das bedeutet beispielswiese, dass die genaue Schreibweise
-der Namen von Konfigurationsvariablen nicht verändert werden darf. Es bedeutet
-auch, dass man die Variablen an anderer Stelle nutzen kann, um Wiederholungen zu
-vermeiden.
+der Namen von Konfigurationsvariablen nicht verändert werden darf.
 
 Die Einstellungen im Einzelnen:
-
-### RS
-
-RS steht für "Regionalschlüssel". Wenn Du ein Ratsinformationssystem (RIS)
-scrapen willst, ist die Annahme, dass dieses zu einer Gemeinde, einem Gemeindeverbund,
-einem Landkreis oder ähnlichem gehört. Alle diese Gebietskörperschaften haben einen
-solchen Regionalschlüssel.
-
-In einigen Fällen kannst Du den Regionalschlüssel schon auf der Wikipedia-Seite zur
-jeweiligen Köroerschaft finden. Die offizielle Quelle ist jedoch das [Gemeindeverzeichnis des
-Statistischen Bundesamts](https://www.destatis.de/DE/ZahlenFakten/LaenderRegionen/Regionales/Gemeindeverzeichnis/Administrativ/AdministrativeUebersicht.html). Dieses kann man unter anderem im Excel-Format herunter laden und darin
-nach seiner Gemeinde suchen.
-
-Für eine Gemeinde ist der RS immer 12stellig, ohne Leerzeichen. Für Verbandsgemeinden sind es neun Stellen,
-bei Landkreisen sind es fünf Stellen.
-
-_Warum brauchen wir den Regionalschlüssel eigentlich?_
-
-Der RS wird hier benötigt, um es Dir zu ermöglichen, die Daten von mehreren
-Ratsinformationssystemen in die selbe Datenbank zu schreiben. Solltest Du nicht in
-der Lage sein, den richtigen RS für das RIS der Wahl zu finden, kannst Du Dir einen
-beliebigen 8 Zeichen langen String ausdenken (nur idealerweise keinen
-existierenden RS!). Für verschiedene Konfigurationen zu unterschiedlichen RIS musst
-Du entsprechend selbst darauf achten, dass die RS sich unterscheiden. Sonst
-überschreibt der Scraper bereits vorhandene Daten aus einem anderen RIS.
 
 ### DB_TYPE
 
@@ -147,9 +86,33 @@ die IP-Adresse oder den Hostnamen des Servers an.
 
 Der Port für den MongoDB-Server kann ggf. hier angepasst werden.
 
-### BASE_URL
+## Erweiterte Konfiguration: Grundlagen
 
-Dies ist die Basis-URL des SessionNet Ratsinformationssystems, das Du scrapen möchtest.
+Die restliche Konfiguration befindet sich in der MongoDB. Das Schwesterprojekt ris-web hat eine komfortable Weboberfläche zur Verwaltung. Vorlagen für die Konfiguration befinden sich im Ordner [config](https://github.com/okfde/ris-web/tree/master/config).
+
+Die Konfiguration ist dabei unterteilt in Bodies (also Körperschaften, welche gescraped werden), Regions (Zusammenfassungen von Bodies) und der Hauptkonfiguration. Für den Scraper relevant ist die Hauptkonfiguration und die Bodies.
+
+Im Falle der Bodies gibt die zentrale Konfiguration etliche Werte vor, diese kann dann in dem jeweiligen Body ergänzt werden. Wenn also eine Stadt in einem Fall einen abweichenden XPATH benötigt, kann dieser - und nur dieser - in den Body geschrieben werden, während der Rest in der Hauptkonfiguration bleibt.
+
+## Erweiterte Konfiguration: Hauptkonfiguration
+
+In ['scraper'] befinden sich alle für den Scraper relevanten Variablen ([Link zur Vorlage](https://github.com/okfde/ris-web/blob/master/config/init.config.json)). Die wichtigsten wären:
+
+## log_base_dir
+
+Dorthin loggt der Scraper.
+
+## log_level
+
+Das Level des Loggings. Erlaubte Werte sind [die Log-Level vom Python-Modul logging](https://docs.python.org/2/library/logging.html#logging-levels). Wenn man debuggen möchte, lohnt sich ein Blick in den Parameter --interative, welcher alle Logmeldungen auch in die Konsole auf stdout ausgibt.
+
+## Erweiterte Konfiguration: Body
+
+In ['config'] bzw. ['config']['scraper'] befinden sich alle für den Scraper relevanten Variablen ([Link zur Vorlage](https://github.com/okfde/ris-web/blob/master/config/init.body.json)). Die wichtigsten wären:
+
+### base_url
+
+Dies ist die Basis-URL des Ratsinformationssystems, das Du scrapen möchtest.
 Sie ist nicht zu verwechseln mit der URL der Startseite. Beispiel:
 
 In Mannheim lautet die URL der Startseite
@@ -164,11 +127,20 @@ Die Basis-URL ist der gemeinsame Teil dieser beiden URLs, nämlich
 
     http://buergerinfo.mannheim.de/buergerinfo/
 
-### USER_AGENT_NAME
+### rgs
 
-Der Name (HTTP User Agent), mit dem der Scraper sich bei den Anfragen an das
-Ratsinformationssystems identifiziert. Dieser ist im Prinzip beliebig. Beachte,
-dass dieser Name üblicherweise beim Betreiber in Log-Dateien geschrieben wird.
+rgs steht für "Regionalschlüssel". Wenn Du ein Ratsinformationssystem (RIS)
+scrapen willst, ist die Annahme, dass dieses zu einer Gemeinde, einem Gemeindeverbund,
+einem Landkreis oder ähnlichem gehört. Alle diese Gebietskörperschaften haben einen
+solchen Regionalschlüssel.
+
+In einigen Fällen kannst Du den Regionalschlüssel schon auf der Wikipedia-Seite zur
+jeweiligen Körperschaft finden. Die offizielle Quelle ist jedoch das [Gemeindeverzeichnis des
+Statistischen Bundesamts](https://www.destatis.de/DE/ZahlenFakten/LaenderRegionen/Regionales/Gemeindeverzeichnis/Administrativ/AdministrativeUebersicht.html). Dieses kann man unter anderem im Excel-Format herunter laden und darin
+nach seiner Gemeinde suchen.
+
+Für eine Gemeinde ist der RS immer 12stellig, ohne Leerzeichen. Für Verbandsgemeinden sind es neun Stellen,
+bei Landkreisen sind es fünf Stellen. Fülle bitte aber immer 12 Zeichen aus, d.h. ergänze fehlende Stellen mit Nullen.
 
 ### Seiten-URLs
 
@@ -198,11 +170,15 @@ Mailingliste wenden.
 
    https://groups.google.com/group/ris-oeffner/
 
-### RESULT_STRING
+### party_alias
+
+Falls im Ratsinformationssystem Parteien unter mehreren Namen vorkommen, kann man sie hiermit zu einer einzigen Partei verschmelzen. party_alias erwartet eine Liste an Listen. Zum Beispiel: [['Partei 1 mit Schreibfehler','Partei 1'],['Partei 2 mit Schreibfehler','Partei 2']]
+
+### result_strings
 
 Hiermit können verschiedene im RIS gebräuchliche Formulierungen zum Ergebnis eines
 Vorgangs auf eine standardisierte Form gebracht werden. Sofern eine vorkommende Formulierung
-in RESULT_STRING nicht gefunden wird, wird die tatsächlich genutzte Formulierung in die
+in result_strings nicht gefunden wird, wird die tatsächlich genutzte Formulierung in die
 Datenbank geschrieben und eine Warnung ausgegeben.
 
 ## Und weiter?
