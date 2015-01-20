@@ -88,7 +88,7 @@ Der Port für den MongoDB-Server kann ggf. hier angepasst werden.
 
 ## Erweiterte Konfiguration: Grundlagen
 
-Die restliche Konfiguration befindet sich in der MongoDB. Das Schwesterprojekt ris-web hat eine komfortable Weboberfläche zur Verwaltung. Vorlagen für die Konfiguration befinden sich im Ordner [config](https://github.com/okfde/ris-web/tree/master/config).
+Die restliche Konfiguration befindet sich in der MongoDB. Das Schwesterprojekt ris-web hat eine komfortable Weboberfläche zur Verwaltung. Vorlagen für die Konfiguration befinden sich im Ordner [config](https://github.com/okfde/ris-web/tree/master/config). Selbstverständlich kann man die JSON Files auch direkt in der MongoDB manipulieren, das gibt ein bisschen Übung in der MongoDB Shell.
 
 Die Konfiguration ist dabei unterteilt in Bodies (also Körperschaften, welche gescraped werden), Regions (Zusammenfassungen von Bodies) und der Hauptkonfiguration. Für den Scraper relevant ist die Hauptkonfiguration und die Bodies.
 
