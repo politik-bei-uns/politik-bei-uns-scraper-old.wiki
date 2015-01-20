@@ -129,7 +129,7 @@ Die Basis-URL ist der gemeinsame Teil dieser beiden URLs, nämlich
 
 ### type
 
-Mit type sagst Du dem Scraper, um was für ein Ratsinformationssystem es sich handelt. Zur Zeit werden sessionnet-php, sessionnet-asp und allris unterstützt. Allerdings vorsicht: allris ist noch an ein anderes Datenmodell angepasst, d.h. dort fehlt noch ein wenig Entwicklungsarbeit.
+Mit type sagst Du dem Scraper, um was für ein Ratsinformationssystem es sich handelt. Zur Zeit werden sessionnet-php, sessionnet-asp und allris unterstützt. Allerdings Vorsicht: allris ist noch an ein anderes Datenmodell angepasst, d.h. dort fehlt noch ein wenig Entwicklungsarbeit.
 
 ### rgs
 
