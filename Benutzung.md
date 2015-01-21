@@ -28,12 +28,12 @@ Wenn alle Voraussetzungen erfüllt sind, solltest Du den folgenden Aufruf auspro
 $ python main.py
 ````
 
-Hier sollte, wenn alles in Ordnung ist, _gar nichts_ passieren. Das heißt, im Hintergrund passiert schon etwas. Zum Beispiel wird geguckt, ob Deine Konfigurationsdatei vorhanden ist, ob die Datenbank erreichbar ist und ob das RIS, das Du später scrapen willst, gefunden werden kann. Aber es wird - sofern alles funktioniert wie erwartet - nichts ausgegeben.
+Hier sollte, wenn alles in Ordnung ist, eine Liste aller Parameter ausgegeben werden.
 
-Um wenigstens ein kleines bisschen Rückmeldung zu bekommen, kannst Du den `--interactive DEBUG` Parameter hinzufügen. Wichtig: Alle Parameter, die hier erläutert werden, müssen _hinter_ dem Dateinamen `main.py` stehen.
+Um wenigstens ein kleines bisschen Rückmeldung zu bekommen, kannst Du den `--interactive DEBUG` Parameter hinzufügen. Wichtig: Alle Parameter, die hier erläutert werden, müssen _hinter_ dem Dateinamen `main.py` stehen. Außerdem benötigen wir eine Body ID - um scrapen zu können, müssen wir ja einen Body bestimmen, dessen Inhalte wir scrapen wollen. Nehmen wir mal an, Mannheim hat die Body ID 549c97e11ae6a013c2526808:
 
 ````bash
-$ python main.py --interactive
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 
 ````
 
 Mit der interactive-Option kann man steuern, welchen Grad an Informationen man auf der Kommandozeile haben will. Ohne interactive-Option sehen wir am Terminal nichts (außer der Scraper bricht aufgrund eines nicht abgefangenen Fehlers ab).
@@ -44,53 +44,51 @@ Aber gehen wir mal davon aus, dass alles stimmt, und machen wir weiter.
 
 ## Scrapen einer bestimmten Vorlage
 
-Wir wagen uns weiter vor. Angenommen, wir wollen eine bestimmte Vorlage aus dem Mannheimer Ratsinformationssystem scrapen. Dafür haben wir `http://buergerinfo.mannheim.de/buergerinfo/` als BASE_URL in die Konfiguration eingetragen.
+Wir wagen uns weiter vor. Angenommen, wir wollen eine bestimmte Vorlage aus dem Mannheimer Ratsinformationssystem scrapen. Dafür haben wir `http://buergerinfo.mannheim.de/buergerinfo/` als base_url in die Konfiguration eingetragen und uns die dazugehörige Body ID 549c97e11ae6a013c2526808 kopiert.
 
-Eine bestimmte Vorlage im Mannheimer System hat die URL `http://buergerinfo.mannheim.de/buergerinfo/vo0050.asp?__kvonr=207157&voselect=6080`. Damit probieren wir nun, ob wir tatsächlich bekommen, was wir wollen. Wir übergeben diese mit der Option `--submissionurl`. Damit der Befehl an der Kommandozeile korrekt ausgeführt werden kann, verwenden wir Anführungszeichen, denn die URL enthält das zeichen `&`, das sonst an der Kommandozeile eine bestimmte Funktion hat.
+Eine bestimmte Vorlage im Mannheimer System hat die URL `http://buergerinfo.mannheim.de/buergerinfo/vo0050.asp?__kvonr=207157&voselect=6080`. Damit probieren wir nun, ob wir tatsächlich bekommen, was wir wollen. Wir übergeben diese mit der Option `--paperurl`. Damit der Befehl an der Kommandozeile korrekt ausgeführt werden kann, verwenden wir Anführungszeichen, denn die URL enthält das zeichen `&`, das sonst an der Kommandozeile eine bestimmte Funktion hat.
 
 ````bash
-$ python main.py -v --submissionurl "http://buergerinfo.mannheim.de/buergerinfo/vo0050.asp?__kvonr=207157&voselect=6080"
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --paperurl "http://buergerinfo.mannheim.de/buergerinfo/vo0050.asp?__kvonr=207157&voselect=6080"
 ````
 
 Wenn alles stimmt, bekommen wir eine Ausgabe ähnlich wie diese hier:
 
 ````bash
-Found ASP template system
-Getting attachment 'V189_2013_V189_2013'
-Getting attachment 'V189_2013_Anlagen_V189_2013'
-Getting attachment 'V189_2013_Beschlussempfehlung_AUT_V189_2013'
+Getting file 'V189_2013_V189_2013'
+Getting file 'V189_2013_Anlagen_V189_2013'
+Getting file 'V189_2013_Beschlussempfehlung_AUT_V189_2013'
 New file version stored with _id 517eb90ec9791e8c06ef1800
-Attachment V189_2013_V189_2013 inserted with _id 517eb90ec9791e8c06ef1803
+File V189_2013_V189_2013 inserted with _id 517eb90ec9791e8c06ef1803
 New file version stored with _id 517eb90ec9791e8c06ef1804
-Attachment V189_2013_Anlagen_V189_2013 inserted with _id 517eb90ec9791e8c06ef182b
+File V189_2013_Anlagen_V189_2013 inserted with _id 517eb90ec9791e8c06ef182b
 New file version stored with _id 517eb90ec9791e8c06ef182c
-Attachment V189_2013_Beschlussempfehlung_AUT_V189_2013 inserted with _id 517eb90ec9791e8c06ef182e
-Submission 517eb90ec9791e8c06ef182f inserted as new
-Submission 207157 stored with _id 517eb90ec9791e8c06ef182f
+File V189_2013_Beschlussempfehlung_AUT_V189_2013 inserted with _id 517eb90ec9791e8c06ef182e
+Paper 517eb90ec9791e8c06ef182f inserted as new
+Paper 207157 stored with _id 517eb90ec9791e8c06ef182f
 ````
 
-Das sagt uns, dass mehrere Dateianhänge (attchments) und eine Vorlage (submission) in der Datenbank gespeichert wurden. Die `_id` steht für den Schlüssel, mit dem diese in der Datenbank identifiziert werden.
+Das sagt uns, dass mehrere Dateianhänge (files) und eine Vorlage (paper) in der Datenbank gespeichert wurden. Die `_id` steht für den Schlüssel, mit dem diese in der Datenbank identifiziert werden.
 
-Für den Aufruf mit der Vorlagen-URL gibt es übrigens auch eine kürzere Schreibweise. Um die Vorlage im Ratsinformationssystem zu identifizieren, steht in der URL der Parameter `__kvonr`, der Wert des Parameters ist `207157`. Verwenden wir statt `--submissionurl` die Option `--submissionid`, können wir einfach nur diesen Wert als Parameter übergeben.
+Für den Aufruf mit der Vorlagen-URL gibt es übrigens auch eine kürzere Schreibweise. Um die Vorlage im Ratsinformationssystem zu identifizieren, steht in der URL der Parameter `__kvonr`, der Wert des Parameters ist `207157`. Verwenden wir statt `--paperurl` die Option `--paperid`, können wir einfach nur diesen Wert als Parameter übergeben.
 
 ````bash
-$ python main.py -v --submissionid 207157
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --paperid 207157
 ````
 
 Beide Aufrufe würden - erstmalig ausgeführt - das gleiche Ergebnis bringen. Nun, da wir die Vorlage mit der Nummer 207157 aber schon gescrapet haben, wird beim Aufruf folgendes ausgegeben:
 
 ````bash
-Found ASP template system
-Getting attachment 'V189_2013_V189_2013'
-Getting attachment 'V189_2013_Anlagen_V189_2013'
-Getting attachment 'V189_2013_Beschlussempfehlung_AUT_V189_2013'
-Attachment V189_2013_V189_2013 is already in database with _id 517eb90ec9791e8c06ef1803
-Attachment V189_2013_Anlagen_V189_2013 is already in database with _id 517eb90ec9791e8c06ef182b
-Attachment V189_2013_Beschlussempfehlung_AUT_V189_2013 is already in database with _id 517eb90ec9791e8c06ef182e
-Submission 517eb90ec9791e8c06ef182f updated
+Getting file 'V189_2013_V189_2013'
+Getting file 'V189_2013_Anlagen_V189_2013'
+Getting file 'V189_2013_Beschlussempfehlung_AUT_V189_2013'
+File V189_2013_V189_2013 is already in database with _id 517eb90ec9791e8c06ef1803
+File V189_2013_Anlagen_V189_2013 is already in database with _id 517eb90ec9791e8c06ef182b
+File V189_2013_Beschlussempfehlung_AUT_V189_2013 is already in database with _id 517eb90ec9791e8c06ef182e
+Paper 517eb90ec9791e8c06ef182f updated
 ````
 
-Scrape-A-RIS merkt also, dass die Inhalte schon in der Datenbank sind. In diesem Fall werden übrigens die vorhandenen mit den neu gescrapten Inhalten verglichen. Dateien werden nur ausgetauscht, wenn sich der Inhalt geändert hat.
+ris-scraper merkt also, dass die Inhalte schon in der Datenbank sind. In diesem Fall werden übrigens die vorhandenen mit den neu gescrapten Inhalten verglichen. Dateien werden nur ausgetauscht, wenn sich der Inhalt geändert hat.
 
 ## Blick in die Datenbank
 
@@ -102,37 +100,46 @@ Die MongoDB Konsole starten wir mit diesem Befehl (vorausgesetzt, MongoDB läuft
 $ mongo
 ````
 
-In der Mongo-Konsole wechseln wir in unsere Scrape-A-RIS Datenbank. Wir gehen hier davon aus, dass Du in Deiner Konfiguration die Einstellung `DB_NAME = 'scrapearis'` belassen hast. Falls das nicht so ist, verwende hier den entsprechenden Datenbank-Namen.
+In der Mongo-Konsole wechseln wir in unsere ris-scraper Datenbank. Wir gehen hier davon aus, dass Du in Deiner Konfiguration die Einstellung `DB_NAME = 'ris'` belassen hast. Falls das nicht so ist, verwende hier den entsprechenden Datenbank-Namen.
 
 ````mongo
-> use scrapearis;
-switched to db scrapearis
+> use ris;
+switched to db ris
 ````
 
 Hier ist ein Überblick aller collections in der Datenbank:
 
 ````mongo
 > show collections;
-attachments
+agendaitem
+body
+config
+consultation
+file
 fs.chunks
 fs.files
+locations
+meeting
+membership
+organization
+paper
+person
 queue
-sessions
-submissions
+region
 system.indexes
 ````
 
 Wie viele Vorlagen haben wir denn schon?
 
 ````mongo
-> db.submissions.find().count();
+> db.paper.find().count();
 1
 ````
 
-Aha, genau eine. Und wie sieht die genau aus?
+Aha, genau eine. Und wie sieht die genau aus? _TODO: Ausgabe an OParl anpassen_
 
 ````mongo
-> db.submissions.findOne();
+> db.paper.findOne();
 {
 	"_id" : ObjectId("517eb90ec9791e8c06ef182f"),
 	"attachments" : [
@@ -152,14 +159,14 @@ Aha, genau eine. Und wie sieht die genau aus?
 }
 ````
 
-Das ist also alles, was wir über diese Vorlage wissen. Wie man sieht, sind drei Dateianhänge (attachments) darin verlinkt. Wir können in den DBRef-Einträgen sehen, welche IDs die verlinkten Anhänge haben.
+Das ist also alles, was wir über diese Vorlage wissen. Wie man sieht, sind drei Dateianhänge (file) darin verlinkt. Wir können in den DBRef-Einträgen sehen, welche IDs die verlinkten Anhänge haben.
 
 *Hinweis:* Die von MongoDB erzeugte ObjectIds sehen bei Dir übrigens in jedem Fall anders aus. Wenn Du beispielhaft die Daten eines Dateianhangs anzeigen möchtest, musst Du eine der tatsächlichen ObjectIds aus Deiner Datenbank verwenden.
 
-So können wir das erste verlinkte Attachment abrufen:
+So können wir das erste verlinkte File abrufen: _TODO: Ausgabe an OParl anpassen_
 
 ````mongo
-> db.attachments.findOne(ObjectId("517eb90ec9791e8c06ef1803"));
+> db.file.findOne(ObjectId("517eb90ec9791e8c06ef1803"));
 {
 	"_id" : ObjectId("517eb90ec9791e8c06ef1803"),
 	"mimetype" : "application/pdf",
@@ -183,32 +190,31 @@ Also, wieder zurück in unser anderes Terminal-Fenster. Weiter mit Scrapen.
 Analog zum Scrapen nur einer bestimmten Vorlage können wir eine bestimmte Sitzung, mit den dazu gehörenden Vorlagen, scrapen. Auch hier gibt es zwei Möglichkeiten für den Aufruf, die beide das gleiche bewirken:
 
 ````bash
-$ python main.py -v --sessionurl "http://buergerinfo.mannheim.de/buergerinfo/to0040.asp?__ksinr=6080"
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --meetingurl "http://buergerinfo.mannheim.de/buergerinfo/to0040.asp?__ksinr=6080"
 ````
 und
 ````bash
-$ python main.py -v --sessionid 6080
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --meetingid 6080
 ````
 
 Wer tatsächlich zuvor wie beschrieben die Vorlage mit der Nummer 207157 gescrapet hat, könnte nun diese Ausgabe erhalten:
 
 ````bash
-Found ASP template system
-Getting attachment 'AUT_2013_0236_Sitzung_Gesamteinladung_Druckexemplar_nur_oeffenli'
+Getting file 'AUT_2013_0236_Sitzung_Gesamteinladung_Druckexemplar_nur_oeffenli'
 New file version stored with _id 517ebe4dc9791e8d56421620
-Attachment AUT_2013_0236_Sitzung_Gesamteinladung_Druckexemplar_nur_oeffenli inserted with _id 517ebe4dc9791e8d56421622
-Submission 517ebe4dc9791e8d56421623 inserted as new
-Submission 517ebe4dc9791e8d56421624 inserted as new
-Submission 517ebe4dc9791e8d56421625 inserted as new
-Submission 517eb90ec9791e8c06ef182f updated
-Submission 517ebe4dc9791e8d56421626 inserted as new
-Submission 517ebe4dc9791e8d56421627 inserted as new
-Submission 517ebe4dc9791e8d56421628 inserted as new
-Submission 517ebe4dc9791e8d56421629 inserted as new
-Submission 517ebe4dc9791e8d5642162a inserted as new
-Submission 517ebe4dc9791e8d5642162b inserted as new
-Submission 517ebe4dc9791e8d5642162c inserted as new
-Session 517ebe4dc9791e8d5642162d inserted as new
+File AUT_2013_0236_Sitzung_Gesamteinladung_Druckexemplar_nur_oeffenli inserted with _id 517ebe4dc9791e8d56421622
+Paper 517ebe4dc9791e8d56421623 inserted as new
+Paper 517ebe4dc9791e8d56421624 inserted as new
+Paper 517ebe4dc9791e8d56421625 inserted as new
+Paper 517eb90ec9791e8c06ef182f updated
+Paper 517ebe4dc9791e8d56421626 inserted as new
+Paper 517ebe4dc9791e8d56421627 inserted as new
+Paper 517ebe4dc9791e8d56421628 inserted as new
+Paper 517ebe4dc9791e8d56421629 inserted as new
+Paper 517ebe4dc9791e8d5642162a inserted as new
+Paper 517ebe4dc9791e8d5642162b inserted as new
+Paper 517ebe4dc9791e8d5642162c inserted as new
+Meeting 517ebe4dc9791e8d5642162d inserted as new
 ````
 
 Es werden also einige weitere Vorlagen und eine Sitzung zur Datenbank hinzugefügt. Nur eine hatten wir schon, denn die Sitzung verweist auf Vorlage 207157, die wir uns vorher schon besorgt haben.
@@ -217,12 +223,12 @@ Es werden also einige weitere Vorlagen und eine Sitzung zur Datenbank hinzugefü
 
 Wer beim letzten Beispiel genau hingesehen hat, hat vielleicht eins bemerkt: Beim Scrapen der Sitzung werden  zwar die Anlagen zur Sitzung und ganze 11 Vorlagen gescrapet, nicht aber die Anhänge zu den Vorlagen.
 
-Das liegt daran, dass Srape-A-RIS ausgehend von einer bestimmten Sitzung immer nur genau einen Schritt "in die Tiefe" geht, also nur zu den direkt verlinkten Vorlagen. Die Anhänge zu den Vorlagen sind in der Sichtweise von Scrape-A-RIS aber schon zwei Schritte weiter.
+Das liegt daran, dass ris-scraper ausgehend von einer bestimmten Sitzung immer nur genau einen Schritt "in die Tiefe" geht, also nur zu den direkt verlinkten Vorlagen. Die Anhänge zu den Vorlagen sind in der Sichtweise von ris-scraper aber schon zwei Schritte weiter.
 
-Wir können Scrape-A-RIS sagen, dass wir auch die verknüpften Sitzungen und Vorlagen abholen wollen. Hierzu dient die Option `-q` bzw. `--queue`. Es kann übrigens entweder die lange oder kurze Schreibweise verwendet werden, beides tut das selbe. Der Aufruf sieht dann zum Beispiel so aus:
+Wir können ris-scraper sagen, dass wir auch die verknüpften Sitzungen und Vorlagen abholen wollen. Hierzu dient die Option `-q` bzw. `--queue`. Es kann übrigens entweder die lange oder kurze Schreibweise verwendet werden, beides tut das selbe. Der Aufruf sieht dann zum Beispiel so aus:
 
 ````bash
-$ python main.py -v --sessionid 6080 -q
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --meetingid 6080 -q
 ````
 
 Der Name *Queue* für diese Funktion kommt daher, dass alle verlinkten Vorlagen und Sitzungen in diesem Modus in eine Warteschlange gelegt werden. Diese Warteschlange/Queue wird dann abgearbeitet, und zwar zuerst alle gefundenen Sitzungen und dann alle gefundenen Vorlagen.
@@ -234,34 +240,22 @@ Für das Scrapen größerer Zeiträume stehen die zwei Kommandozeilen-Parameter 
 So könnten wir beispielsweise die Monate Juli, August und September 2012 in einem Aufruf erfassen:
 
 ````bash
-$ python main.py -v --start 2012-07 --end 2012-09
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --start 2014-01 --end 2014-03
 ````
 
 Bei Verwendung der Start- und End-Option ist übrigens die Queue-Funktion implizit aktiviert. Das bedeutet, dass zunächst alle Sitzungen im angegebenen Zeitraum erfasst werden. Danach werden die Vorlagen, die in diesen Sitzungen beraten werden/wurden erfasst und mitsamt den Dateianhängen geladen.
 
 ## Wiederaufnahme nach Abbruch
 
-Sollte ein Aufruf von Scrape-A-RIS mit aktivierter Queue unterbrochen worden sein, kann der Scrape-Vorgang fortgesetzt werden. Dazu wird Scrape-A-RIS nach dem Abbruch so aufgerufen:
+Sollte ein Aufruf von ris-scraper mit aktivierter Queue unterbrochen worden sein, kann der Scrape-Vorgang fortgesetzt werden. Dazu wird ris-scraper nach dem Abbruch so aufgerufen:
 
 ````bash
-$ python main.py -v --queue
+$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 --queue
 ````
 
 So werden alle noch in der Queue befindlichen Aufträge abgearbeitet.
 
 *Hierbei gilt eine Ausnahme*: Der letzte aktive Job vor dem Abbruch gilt als "in Arbeit" und wird daher nicht erneut zugewiesen. Das ist ein offenes Issue ([#19](https://github.com/marians/scrape-a-ris/issues/19)).
-
-## Alternative Konfigurationsdatei
-
-Falls Du mehr als nur eine Konfigurationsdatei im Hauptverzeichnis vorhalten möchtest, z.B. weil Du mehrere Ratsinformationssysteme mit einer Installation von Scrape-A-RIS scrapen möchtest, geht das auch.
-
-Nehmen wir an, Du möchtest, dass Scrape-A-RIS die Konfigurationsdatei `config_immekeppeln.py` nutzt. Das geht mit der Option `--config` bzw. `-c`:
-
-````bash
-$ python main.py -c config_immekeppeln
-````
-
-Beachte, dass hier die Endung `.py` am Dateinamen entfällt.
 
 ## Von vorn beginnen (Datenbank löschen)
 
