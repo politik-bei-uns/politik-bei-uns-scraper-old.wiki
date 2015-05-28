@@ -1,6 +1,6 @@
 **Hier erfährst Du, wie Du ris-scraper installieren und konfigurieren kannst.**
 
-_Wer einen kompletten Installer will, wo er die Konfiguration des Scrapers in der Weboberfläche statt in der MongoDB erstellen kann, sollte im [Schwesterprojekt ris-web vorbeischauen](https://github.com/okfde/ris-web/wiki/Installation). _
+_Wer einen kompletten Installer will, wo er die Konfiguration des Scrapers in der Weboberfläche statt in der MongoDB erstellen kann, sollte im [Schwesterprojekt ris-web vorbeischauen](https://github.com/okfde/ris-web/wiki/Installation)._
 
 ## Systemvoraussetzungen schaffen
 
