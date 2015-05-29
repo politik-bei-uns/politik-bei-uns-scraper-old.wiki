@@ -28,6 +28,8 @@ Wenn alle Voraussetzungen erfüllt sind, solltest Du den folgenden Aufruf auspro
 $ python main.py
 ````
 
+(_Was tun, wenn hier ein Modul namens `mechanize` vermisst wird?!_)
+
 Hier sollte, wenn alles in Ordnung ist, eine Liste aller Parameter ausgegeben werden.
 
 Um wenigstens ein kleines bisschen Rückmeldung zu bekommen, kannst Du den `--interactive DEBUG` Parameter hinzufügen. Wichtig: Alle Parameter, die hier erläutert werden, müssen _hinter_ dem Dateinamen `main.py` stehen. Außerdem benötigen wir eine Body ID - um scrapen zu können, müssen wir ja einen Body bestimmen, dessen Inhalte wir scrapen wollen. Nehmen wir mal an, Mannheim hat die Body ID 549c97e11ae6a013c2526808:
