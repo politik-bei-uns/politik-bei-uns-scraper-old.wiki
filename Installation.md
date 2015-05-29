@@ -11,7 +11,7 @@ Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden si
 
 ## ris-scraper von Github installieren
 
-Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesen Befehlen (owner von `ris-scraper`?):
+Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesen Befehlen (owner von `ris-scraper`? Jedenfalls nicht `root`):
 
     $ mkdir /srv/www
     $ mkdir /srv/www/ris-scraper
@@ -58,13 +58,11 @@ den entsprechenden Anleitungen verfahren:
 Als nächstes erstellen wir eine Konfigurationsdatei.
 
 Der einfachste Weg, eine Konfiguration anzulegen und später zu nutzen, ist
-das mitgelieferte Beispiel zu kopieren und anzupassen. Beim Aufruf
+das mitgelieferte Beispiel `config.py` anzupassen. Beim Aufruf
 des scrapers wird dann automatisch die Konfiguration in config.py verwendet,
 wenn nichts anderes definiert wird.
 
-    $ cp config_example.py config.py
-
-Die Konfigurationsdatei muss nun angepasst werden. Beachte dabei, dass es sich
+Beachte beim Anpassen der Konfigurationsdatei, dass es sich
 um Python-Code handelt. Das bedeutet beispielswiese, dass die genaue Schreibweise
 der Namen von Konfigurationsvariablen nicht verändert werden darf.
 
