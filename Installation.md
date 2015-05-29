@@ -11,7 +11,7 @@ Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden si
 
 ## ris-scraper von Github installieren
 
-Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesem Befehl:
+Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesen Befehlen (owner von `ris-scraper`?):
 
     $ mkdir /srv/www
     $ mkdir /srv/www/ris-scraper
