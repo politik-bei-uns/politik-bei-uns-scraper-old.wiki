@@ -2,6 +2,8 @@
 
 _Wer einen kompletten Installer will, wo er die Konfiguration des Scrapers in der Weboberfläche statt in der MongoDB erstellen kann, sollte im [Schwesterprojekt ris-web vorbeischauen](https://github.com/okfde/ris-web/wiki/Installation)._
 
+_Die Angaben zum Prompt unten (">>>") stimmen überwiegend nicht. Es ist anscheinend ein normaler Linux Shell Prompt gemeint und nicht der Python Prompt. Für verschiedene Befehle muss sudo vorangestellt werden._
+
 ## Systemvoraussetzungen schaffen
 
 Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden sind. Falls Du eine Debian-basierte Linux-Distribution verwendest, könntest Du das mit `apt-get` so machen: 
