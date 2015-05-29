@@ -8,36 +8,36 @@ _Die Angaben zum Prompt unten (">>>") stimmen überwiegend nicht. Es ist anschei
 
 Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden sind. Falls Du eine Debian-basierte Linux-Distribution verwendest, könntest Du das mit `apt-get` so machen: 
 
-    >>> sudo apt-get update
-    >>> sudo apt-get install libxml2-dev libxslt1-dev build-essential python-virtualenv
+    $ sudo apt-get update
+    $ sudo apt-get install libxml2-dev libxslt1-dev build-essential python-virtualenv
 
 ## ris-scraper von Github installieren
 
 Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesem Befehl:
 
-    >>> mkdir /srv/www
-    >>> mkdir /srv/www/ris-scraper
-    >>> cd /srv/www/ris-scraper
-    >>> git clone git://github.com/okfde/ris-scraper.git .
+    $ mkdir /srv/www
+    $ mkdir /srv/www/ris-scraper
+    $ cd /srv/www/ris-scraper
+    $ git clone git://github.com/okfde/ris-scraper.git .
 
 ## Python-Umgebung
 
 Jetzt erzeugen wir eine eigene Python-Umgebung mit [virtualenv](https://pypi.python.org/pypi/virtualenv):
 
-    >>> virtualenv venv
+    $ virtualenv venv
 
 Nun aktiviert man die gerade erzeuge Umgebung mit diesem Befehl:
 
-    >>> source venv/bin/activate
+    $ source venv/bin/activate
 
 Zunächst updaten wir pip und setuptools:
 
-    >>> pip install --upgrade pip setuptools
+    $ pip install --upgrade pip setuptools
 
 Die für den Scraper benötigten Python-Module installieren wir nun so in die 
 aktive Umgebung:
 
-    >>> pip install -r requirements.txt
+    $ pip install -r requirements.txt
 
 Damit ist die Python-Umgebung fertig.
 
@@ -64,7 +64,7 @@ das mitgelieferte Beispiel zu kopieren und anzupassen. Beim Aufruf
 des scrapers wird dann automatisch die Konfiguration in config.py verwendet,
 wenn nichts anderes definiert wird.
 
-    >>> cp config_example.py config.py
+    $ cp config_example.py config.py
 
 Die Konfigurationsdatei muss nun angepasst werden. Beachte dabei, dass es sich
 um Python-Code handelt. Das bedeutet beispielswiese, dass die genaue Schreibweise
