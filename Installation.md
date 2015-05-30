@@ -11,12 +11,16 @@ Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden si
 
 ## ris-scraper von Github installieren
 
-Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesen Befehlen (owner von `ris-scraper`? Jedenfalls nicht `root`):
+Wir installieren uns die neuste Version von ris-scraper in einem Verzeichnis unserer Wahl mit diesen Befehlen:
 
     $ mkdir /srv/www
     $ mkdir /srv/www/ris-scraper
     $ cd /srv/www/ris-scraper
     $ git clone git://github.com/okfde/ris-scraper.git .
+
+`ris-scraper` sollte in der Regel `ris` gehören (jedenfalls nicht `root`):
+
+    $ chown ris:ris -R /srv/www/ris-scraper/
 
 ## Python-Umgebung
 
