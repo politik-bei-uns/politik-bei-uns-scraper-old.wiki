@@ -33,7 +33,7 @@ Hier sollte, wenn alles in Ordnung ist, eine Liste aller Parameter ausgegeben we
 Um wenigstens ein kleines bisschen Rückmeldung zu bekommen, kannst Du den `--interactive DEBUG` Parameter hinzufügen. Wichtig: Alle Parameter, die hier erläutert werden, müssen _hinter_ dem Dateinamen `main.py` stehen. Außerdem benötigen wir eine Body ID - um scrapen zu können, müssen wir ja einen Body bestimmen, dessen Inhalte wir scrapen wollen. Nehmen wir mal an, Mannheim hat die Body ID 549c97e11ae6a013c2526808:
 
 ````bash
-$ python main.py --interactive DEBUG --bodyid 549c97e11ae6a013c2526808 
+$ python main.py --interactive DEBUG --body 549c97e11ae6a013c2526808 
 ````
 
 Mit der interactive-Option kann man steuern, welchen Grad an Informationen man auf der Kommandozeile haben will. Ohne interactive-Option sehen wir am Terminal nichts (außer der Scraper bricht aufgrund eines nicht abgefangenen Fehlers ab).
