@@ -7,7 +7,7 @@ _Wer einen kompletten Installer will, wo er die Konfiguration des Scrapers in de
 Zunächst solltest Du sicher stellen, dass einige benötigte Pakete vorhanden sind. Falls Du eine Debian-basierte Linux-Distribution verwendest, könntest Du das mit `apt-get` so machen: 
 
     $ sudo apt-get update
-    $ sudo apt-get install libxml2-dev libxslt1-dev build-essential python-virtualenv
+    $ sudo apt-get install libxml2-dev libxslt1-dev zlib1g-dev build-essential python-virtualenv 
 
 ## ris-scraper von Github installieren
 
